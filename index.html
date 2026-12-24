@@ -17,12 +17,12 @@ main{max-width:1280px;margin:auto;padding:0 24px 25px;display:grid;grid-template
 #grid{display:grid;grid-template-columns:repeat(24,var(--cell));width:max-content;touch-action:none;user-select:none;cursor:crosshair}
 .cell{width:var(--cell);height:var(--cell);display:grid;place-items:center;border:1px solid #2e3529;background:#20251d;font:19px/1 monospace;padding:0;border-radius:0;color:#e5e2d6}.cell:nth-child(24n+1){border-left-color:#474d40}.cell:hover{background:#494632;border-color:var(--accent)}
 #grid[aria-disabled=true]{opacity:.35;pointer-events:none}
-#grid.dst-layout{display:block;position:relative;cursor:crosshair}
-#grid.dst-layout .cell{position:absolute;display:grid;place-items:center;overflow:visible;border:0;border-radius:0;box-shadow:inset 0 0 0 1px #30382a;background:#20251d;color:#fff9e6;font:700 32px/1 Georgia,"Times New Roman",serif;padding:0}
-#grid.dst-layout .cell:hover{background:#494632;box-shadow:inset 0 0 0 1px var(--accent)}
-#grid.dst-layout .glyph,#previewGrid.dst-layout .glyph{display:block;transform:scaleX(.78);white-space:pre}
-#previewGrid.dst-layout{position:relative;display:block}
-#previewGrid.dst-layout .preview-cell{position:absolute;display:grid;place-items:center;aspect-ratio:auto;font-family:Georgia,"Times New Roman",serif;font-weight:700;line-height:1;color:#fff9e6;text-shadow:1px 2px 0 #111,-1px -1px 0 #111;white-space:pre}
+#grid .cell.space-small{background:#304237;box-shadow:inset 0 0 0 1px #52745c}
+#grid .cell.space-wide{background:#3e3722;box-shadow:inset 0 0 0 1px #81703f}
+#grid .cell.space-small .glyph,#grid .cell.space-wide .glyph{font:12px/1 system-ui,sans-serif;font-weight:650;color:#c1ddbc}
+#grid .cell.space-wide .glyph{color:#e3c682}
+#grid .cell.space-small:hover,#grid .cell.space-wide:hover{background:#4b5138;border-color:var(--accent)}
+.space-tools{margin:0 0 12px}.space-tools button.active{border-color:var(--accent);color:var(--accent);background:#383424}.space-tools .space-swatch{display:inline-grid;place-items:center;width:20px;height:20px;margin-right:5px;border-radius:3px;font-size:12px;font-weight:700;background:#304237;color:#c1ddbc}.space-tools #wideSpace .space-swatch{background:#3e3722;color:#e3c682}
 #previewGrid[hidden]{display:none!important}
 #stageSize{font-size:12px;color:var(--muted);font-weight:400;margin-left:8px}
 .right{display:flex;flex-direction:column;gap:16px}.preview{min-height:290px;max-height:680px;overflow:auto;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:30px 12px;background:radial-gradient(ellipse at 50% 70%,#414036,#272e26 72%);border:1px solid #4b5143;border-radius:8px}
@@ -46,10 +46,11 @@ textarea{display:block;width:100%;min-height:148px;resize:vertical;padding:12px;
 <div class="tools"><button id="pen" class="active">Pencil</button><button id="eraser">Eraser</button><button id="mirror" aria-pressed="false">Mirror</button><span class="spacer"></span><button id="undo" aria-label="Undo">↶ Undo</button><button id="redo" aria-label="Redo">↷</button><button id="clear">Clear</button></div>
 <div class="tools"><label for="custom">Brush</label><input id="custom" value="▲" aria-label="Custom brush" spellcheck="false"><span class="hint">Click a symbol or enter your own.</span></div>
 <div id="palette" class="palette" aria-label="Symbol palette"></div>
+<div class="tools space-tools"><button id="smallSpace" title="U+00A0 — tested invisible in DST" aria-pressed="false"><span class="space-swatch">S</span>Small space</button><button id="wideSpace" title="U+2003 — tested invisible in DST" aria-pressed="false"><span class="space-swatch">W</span>Wide space</button><span class="hint">Markers are visible only on the drawing stage.</span></div>
 <div class="gridwrap"><div id="grid" role="group" aria-label="24 by 8 character drawing canvas"></div></div>
 <p class="hint" id="gridHint">Draw by clicking or dragging. Right-click erases. Mirror uses a fixed vertical axis.</p>
 <div class="tools"><label for="preset">Examples</label><select id="preset"><option value="">Choose…</option><option value="chest">Hungry chest</option><option value="monster">One-eyed monster</option><option value="face">Smiling face</option><option value="test">Unicode test</option></select><button id="load">Load example</button></div>
-<p class="hint">Export removes empty outer rows and matching space pairs from both sides of each centered line to reduce the character count.</p>
+<p class="hint">Export removes empty outer rows and matching ordinary-space pairs. S and W invisible brushes are preserved.</p>
 <div class="template-tools">
 <h2>My templates</h2>
 <div class="tools"><input id="templateName" placeholder="Template name" maxlength="60" aria-label="Template name"><button id="templateSave">Save template</button></div>
@@ -59,9 +60,9 @@ textarea{display:block;width:100%;min-height:148px;resize:vertical;padding:12px;
 </section>
 <div class="right">
 <section class="panel">
-<div class="tools"><h2 style="margin:0">In-game preview</h2><span class="spacer"></span><select id="fontMode" aria-label="Stage and preview font"><option value="dst">DST approximation</option><option value="mono">Monospace</option></select></div>
+<div class="tools"><h2 style="margin:0">In-game preview</h2><span class="spacer"></span><select id="fontMode" aria-label="Preview font"><option value="dst">DST approximation</option><option value="mono">Monospace</option></select></div>
 <div class="preview empty" id="preview"><pre id="previewText">Your sign appears here</pre><div id="previewGrid" hidden aria-label="Exact drawing preview"></div></div>
-<p class="hint" id="previewHint">Both stage and preview use the same proportional layout. Actual DST font may differ.</p>
+<p class="hint" id="previewHint">DST approximation displays the exported text in a proportional font. Actual glyph widths may differ.</p>
 </section>
 <section class="panel">
 <h2>Sign text</h2>
@@ -73,7 +74,7 @@ textarea{display:block;width:100%;min-height:148px;resize:vertical;padding:12px;
 </main>
 <script>
 'use strict';
-const $=id=>document.getElementById(id), W=24, DEFAULT_H=8, LEGACY_H=12, LIMIT=200;let H=DEFAULT_H;
+const $=id=>document.getElementById(id), W=24, DEFAULT_H=8, LEGACY_H=12, LIMIT=200, SMALL_SPACE='\u00A0', WIDE_SPACE='\u2003';let H=DEFAULT_H;
 const source=$('source'),grid=$('grid'),cells=[],previewCells=[],cellGlyphs=[],previewGlyphs=[];
 let brush='▲',erase=false,mirror=false,drawing=false,strokeBefore=null,undo=[],redo=[],last='',paintMatrix=null,canvasMatrix=null;
 const palette=['▲','▼','◀','▶','◥','◤','◣','◢','●','◉','○','◆','◇','■','□','█','▓','░','/','\\','|','_','-','=', '^','~','(',')','[',']','<','>','@','*','+','.',':','V','U','O'];
@@ -84,45 +85,37 @@ const presets={
  test:'▲▼◀▶◥◤◣◢\n●◉○◆◇■□\n█▓░ /\\|_-\n★☆♥ ☼ ☾'
 };
 function codepoints(s){return Array.from(s)}
+// Ordinary layout padding can be trimmed. Explicit invisible brushes must survive.
+function trimSign(s){return s.replace(/^[ \t\n\v\f\r]+|[ \t\n\v\f\r]+$/g,'')}
+function spaceType(c){return c===SMALL_SPACE?'small':c===WIDE_SPACE?'wide':''}
 function getMatrix(t){const rows=t.split('\n').map(codepoints);return Array.from({length:H},(_,y)=>{const row=rows[y]||[], offset=Math.max(0,Math.floor((W-row.length)/2));return Array.from({length:W},(_,x)=>row[x-offset]??' ')})}
 function cloneMatrix(m){return m?m.map(row=>row.slice()):null}
 function validMatrix(m){return Array.isArray(m)&&[DEFAULT_H,LEGACY_H].includes(m.length)&&m.every(r=>Array.isArray(r)&&r.length===W&&r.every(c=>typeof c==='string'&&codepoints(c).length===1&&!/[\r\n]/.test(c)))}
 function setHeight(n){if(n!==H||cells.length!==W*n){H=n;rebuildCells()}$('stageSize').textContent=H===DEFAULT_H?'24 × 8 · max. 199 chars':'24 × 12 · legacy template';grid.setAttribute('aria-label',W+' by '+H+' character drawing canvas')}
-const measureCanvas=document.createElement('canvas'),measureContext=measureCanvas.getContext?.('2d');
-const advanceCache=new Map();
-const DST_FONT=32,DST_ROW=36,DST_SQUISH=.78;
-function advance(c){const glyph=c.toUpperCase();if(advanceCache.has(glyph))return advanceCache.get(glyph);let width;
- if(measureContext){measureContext.font='700 '+DST_FONT+'px Georgia, "Times New Roman", serif';width=measureContext.measureText(glyph).width*DST_SQUISH}else width=(glyph===' '?8:22)*DST_SQUISH;
- const result=Math.max(4,width);advanceCache.set(glyph,result);return result}
-function signSegment(row,line){const glyphs=codepoints(line);if(glyphs.length){for(let start=0;start+glyphs.length<=W;start++){if(glyphs.every((c,j)=>row[start+j]===c))return [start,start+glyphs.length]}}
- const first=row.findIndex(c=>c!==' ');if(first<0)return [W/2,W/2];let last=W-1;while(last>=first&&row[last]===' ')last--;return [first,last+1]}
-function dstLayout(m,t){const lines=t.trim().split('\n'),top=m.findIndex(r=>r.some(c=>c!==' '));let extent=W*27/2;const rowData=m.map((row,y)=>{const [a,b]=signSegment(row,top>=0&&y>=top?lines[y-top]||'':'');const widths=row.map(advance);const prefix=widths.slice(0,a).reduce((a,b)=>a+b,0),inside=widths.slice(a,b).reduce((a,b)=>a+b,0),total=widths.reduce((a,b)=>a+b,0);extent=Math.max(extent,prefix+inside/2,total-prefix-inside/2);return {widths,offset:prefix+inside/2}});const width=Math.ceil(extent*2+8),height=H*DST_ROW;
- return {width,height,rows:rowData.map((r,y)=>{let x=width/2-r.offset;return r.widths.map(w=>{const box={x,y:y*DST_ROW,w,h:DST_ROW};x+=w;return box})})}}
-function apportion(el,box,layout,preview){el.style.left=preview?(box.x/layout.width*100)+'%':box.x+'px';el.style.top=preview?(box.y/layout.height*100)+'%':box.y+'px';el.style.width=preview?(box.w/layout.width*100)+'%':box.w+'px';el.style.height=preview?(box.h/layout.height*100)+'%':box.h+'px'}
-function clearGeometry(el){for(const key of ['left','top','width','height','fontSize'])el.style[key]=''}
-function applyLayout(m,t,proportional){grid.classList.toggle('dst-layout',proportional);$('previewGrid').classList.toggle('dst-layout',proportional);if(proportional){const layout=dstLayout(m,t);grid.style.width=layout.width+'px';grid.style.height=layout.height+'px';$('previewGrid').style.aspectRatio=layout.width+' / '+layout.height;cells.forEach((c,i)=>{const box=layout.rows[Math.floor(i/W)][i%W];apportion(c,box,layout,false);apportion(previewCells[i],box,layout,true);previewCells[i].style.fontSize=(DST_FONT/layout.width*100)+'cqw'})}else{grid.style.width='';grid.style.height='';$('previewGrid').style.aspectRatio='';cells.forEach((c,i)=>{clearGeometry(c);clearGeometry(previewCells[i])})}}
 function compactRow(row){let a=0,b=row.length;while(a<b&&row[a]===' '&&row[b-1]===' '){a++;b--}return row.slice(a,Math.max(a,b)).join('')}
-function compactText(t){return t.split('\n').map(r=>compactRow(codepoints(r))).join('\n').trim()}
+function compactText(t){return trimSign(t.split('\n').map(r=>compactRow(codepoints(r))).join('\n'))}
 function fits(t){const rows=t.split('\n');return rows.length<=H&&rows.every(r=>codepoints(r).length<=W)}
-function crop(m){let left=W,right=-1,top=H,bottom=-1;for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(m[y][x]!==' '){left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y)}if(right<0)return '';return m.slice(top,bottom+1).map(r=>compactRow(r.slice(left,right+1))).join('\n').trim()}
+function crop(m){let left=W,right=-1,top=H,bottom=-1;for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(m[y][x]!==' '){left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y)}if(right<0)return '';return trimSign(m.slice(top,bottom+1).map(r=>compactRow(r.slice(left,right+1))).join('\n'))}
 function setStatus(s,warning=false){$('status').textContent=s;$('status').classList.toggle('danger',warning)}
 function updateButtons(){$('undo').disabled=!undo.length;$('redo').disabled=!redo.length}
 function snapshot(){return {text:last,matrix:cloneMatrix(canvasMatrix)}}
 function remember(prev){undo.push(prev);if(undo.length>100)undo.shift();redo=[];updateButtons()}
 function setText(t,record=true,matrix=null){if(record)remember(snapshot());source.value=t;last=t;const ok=validMatrix(matrix);setHeight(ok?matrix.length:DEFAULT_H);canvasMatrix=ok?cloneMatrix(matrix):getMatrix(t);render();}
 function restore(s){setText(s.text,false,s.matrix)}
-function render(){const t=source.value, n=codepoints(t.trim()).length, ok=n>0;let display=t.trim();$('counts').textContent=n+' / '+LIMIT+' characters'+(n>LIMIT?' · '+(n-LIMIT)+' over':'');$('counts').classList.toggle('danger',n>LIMIT);$('lines').textContent=(display?display.split('\n').length:0)+' lines';$('meter').style.width=Math.min(n/LIMIT*100,100)+'%';$('meter').style.background=n>LIMIT?'#f17b73':'';$('copy').disabled=$('copyTop').disabled=!ok;$('save').disabled=!display;$('preview').classList.toggle('empty',!display);$('previewText').classList.toggle('mono',$('fontMode').value==='mono'&&!!display);$('previewText').textContent=display?($('fontMode').value==='dst'?display.toUpperCase():display):'Your sign appears here';
- const valid=fits(t),proportional=$('fontMode').value==='dst';grid.setAttribute('aria-disabled',String(!valid));$('gridHint').textContent=!valid?'Text exceeds this drawing grid. Edit it in the text field; no characters have been removed.':H===LEGACY_H?'Legacy 12-row template preserved. Clear to start a new 8-row sign.':proportional?'DST mode: character widths change as you draw. Switch to Monospace for an even grid.':'Draw by clicking or dragging. Right-click erases. Mirror uses a fixed vertical axis.';
- const m=paintMatrix||canvasMatrix||getMatrix(t);const exact=valid&&!!display;
+function render(){const t=source.value, n=codepoints(trimSign(t)).length, ok=n>0;let display=trimSign(t);$('counts').textContent=n+' / '+LIMIT+' characters'+(n>LIMIT?' · '+(n-LIMIT)+' over':'');$('counts').classList.toggle('danger',n>LIMIT);$('lines').textContent=(display?display.split('\n').length:0)+' lines';$('meter').style.width=Math.min(n/LIMIT*100,100)+'%';$('meter').style.background=n>LIMIT?'#f17b73':'';$('copy').disabled=$('copyTop').disabled=!ok;$('save').disabled=!display;$('preview').classList.toggle('empty',!display);$('previewText').classList.toggle('mono',$('fontMode').value==='mono'&&!!display);$('previewText').textContent=display?($('fontMode').value==='dst'?display.toUpperCase():display):'Your sign appears here';
+ const valid=fits(t),proportional=$('fontMode').value==='dst';grid.setAttribute('aria-disabled',String(!valid));$('gridHint').textContent=!valid?'Text exceeds this drawing grid. Edit it in the text field; no characters have been removed.':H===LEGACY_H?'Legacy 12-row template preserved. Clear to start a new 8-row sign.':'Draw by clicking or dragging. The stage stays fixed; S and W are explicit invisible spaces.';
+ const m=paintMatrix||canvasMatrix||getMatrix(t);const exact=!proportional&&valid&&!!display;
  $('previewGrid').hidden=!exact;$('previewText').hidden=exact;
- $('previewHint').textContent=!valid?'Text exceeds the grid; showing all text instead.':proportional?'Stage and preview share the same proportional layout. Actual DST glyph widths may differ.':'Exact stage positions, scaled to fit.';
- cells.forEach((c,i)=>{const glyph=m[Math.floor(i/W)][i%W];cellGlyphs[i].textContent=previewGlyphs[i].textContent=proportional?glyph.toUpperCase():glyph});applyLayout(m,t,proportional);updateButtons();}
+ $('previewHint').textContent=!valid?'Text exceeds the grid; showing all text instead.':proportional?'Preview uses the actual exported text, with approximate proportional glyph widths.':'Exact stage positions, scaled to fit.';
+ cells.forEach((c,i)=>{const glyph=m[Math.floor(i/W)][i%W],kind=spaceType(glyph);c.classList.toggle('space-small',kind==='small');c.classList.toggle('space-wide',kind==='wide');cellGlyphs[i].textContent=kind==='small'?'S':kind==='wide'?'W':glyph;previewGlyphs[i].textContent=glyph});updateButtons();}
 function rebuildCells(){grid.replaceChildren();$('previewGrid').replaceChildren();cells.length=previewCells.length=cellGlyphs.length=previewGlyphs.length=0;for(let i=0;i<W*H;i++){const c=document.createElement('button');c.type='button';c.className='cell';c.dataset.index=i;c.setAttribute('aria-label','Row '+(Math.floor(i/W)+1)+', column '+(i%W+1));c.tabIndex=-1;const g=document.createElement('span');g.className='glyph';c.append(g);grid.append(c);cells.push(c);cellGlyphs.push(g);const v=document.createElement('span'),vg=document.createElement('span');v.className='preview-cell';vg.className='glyph';v.append(vg);$('previewGrid').append(v);previewCells.push(v);previewGlyphs.push(vg)}}
 setHeight(DEFAULT_H);
-function choose(s){brush=s;erase=false;$('custom').value=s;$('pen').classList.add('active');$('eraser').classList.remove('active');document.querySelectorAll('.palette button').forEach(b=>b.classList.toggle('active',b.textContent===s))}
+function updateSpaceTools(){for(const [id,g] of [['smallSpace',SMALL_SPACE],['wideSpace',WIDE_SPACE]]){const selected=!erase&&brush===g;$(id).classList.toggle('active',selected);$(id).setAttribute('aria-pressed',String(selected))}}
+function choose(s){brush=s;erase=false;$('custom').value=s;$('custom').title=spaceType(s)?'Invisible '+spaceType(s)+' space':'Custom brush';$('pen').classList.add('active');$('eraser').classList.remove('active');document.querySelectorAll('.palette button').forEach(b=>b.classList.toggle('active',b.textContent===s));updateSpaceTools()}
+$('smallSpace').onclick=()=>choose(SMALL_SPACE);$('wideSpace').onclick=()=>choose(WIDE_SPACE);
 for(const s of palette){let b=document.createElement('button');b.textContent=s;b.title='Draw '+s;b.addEventListener('click',()=>choose(s));$('palette').append(b)}
 $('custom').addEventListener('input',()=>{let p=codepoints($('custom').value);if(p.length)choose(p[0]);});
-$('pen').onclick=()=>choose(brush);$('eraser').onclick=()=>{erase=true;$('eraser').classList.add('active');$('pen').classList.remove('active')};$('mirror').onclick=()=>{mirror=!mirror;$('mirror').classList.toggle('active',mirror);$('mirror').setAttribute('aria-pressed',String(mirror))};
+$('pen').onclick=()=>choose(brush);$('eraser').onclick=()=>{erase=true;$('eraser').classList.add('active');$('pen').classList.remove('active');updateSpaceTools()};$('mirror').onclick=()=>{mirror=!mirror;$('mirror').classList.toggle('active',mirror);$('mirror').setAttribute('aria-pressed',String(mirror))};
 function paint(i,right){if(!paintMatrix)return;const y=Math.floor(i/W),x=i%W,s=erase||right?' ':brush;paintMatrix[y][x]=s;if(mirror)paintMatrix[y][W-1-x]=s;const result=crop(paintMatrix);source.value=result;last=result;render()}
 let right=false;
 grid.addEventListener('contextmenu',e=>e.preventDefault());
@@ -134,21 +127,21 @@ source.addEventListener('input',()=>{if(source.value!==last)remember(snapshot())
 $('undo').onclick=()=>{if(!undo.length)return;redo.push(snapshot());restore(undo.pop());};$('redo').onclick=()=>{if(!redo.length)return;undo.push(snapshot());restore(redo.pop())};
 $('clear').onclick=()=>setText('');$('load').onclick=()=>{const p=presets[$('preset').value];if(p)setText(p)};
 $('fontMode').onchange=render;
-async function copy(){const t=source.value.trim(),n=codepoints(t).length;if(!t)return;let copied=false;
+async function copy(){const t=trimSign(source.value),n=codepoints(t).length;if(!t)return;let copied=false;
  try{await navigator.clipboard.writeText(t);copied=true}catch(e){const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.append(a);a.select();try{copied=document.execCommand('copy')}catch(e){}finally{a.remove()}}
  if(!copied){source.focus();source.select();setStatus('Clipboard blocked. Press Ctrl+C to copy the selected text.',true);return}
  setStatus(n>LIMIT?'Copied '+n+' characters. DST limit is '+LIMIT+'; the game may truncate or reject it.':'Copied. Paste into your DST sign.',n>LIMIT)}
-$('optimize').onclick=()=>{const t=compactText(source.value);if(t===source.value){setStatus('No matching spaces left to optimize.');return}const old=codepoints(source.value.trim()).length;setText(t,true,canvasMatrix);setStatus('Saved '+(old-codepoints(t.length?t:'').length)+' characters by optimizing spaces.')};
+$('optimize').onclick=()=>{const t=compactText(source.value);if(t===source.value){setStatus('No matching spaces left to optimize.');return}const old=codepoints(trimSign(source.value)).length;setText(t,true,canvasMatrix);setStatus('Saved '+(old-codepoints(t.length?t:'').length)+' characters by optimizing spaces.')};
 const TEMPLATE_KEY='dst-text-signs.templates.v1';
 let templates=[];
 function readTemplates(){try{const data=JSON.parse(localStorage.getItem(TEMPLATE_KEY)||'[]');if(Array.isArray(data))templates=data.filter(t=>t&&typeof t.name==='string'&&typeof t.text==='string')}catch(e){setStatus('Template storage is unavailable in this browser.',true)}}
 function writeTemplates(next){try{localStorage.setItem(TEMPLATE_KEY,JSON.stringify(next));templates=next;return true}catch(e){setStatus('Could not save templates in this browser.',true);return false}}
 function refreshTemplates(selected=''){const select=$('templateSelect');select.replaceChildren();let empty=document.createElement('option');empty.value='';empty.textContent='Choose saved template…';select.append(empty);for(const t of templates){let opt=document.createElement('option');opt.value=t.name;opt.textContent=t.name;select.append(opt)}select.value=selected;$('templateLoad').disabled=$('templateDelete').disabled=!select.value}
 $('templateSelect').onchange=()=>{const name=$('templateSelect').value;if(name)$('templateName').value=name;$('templateLoad').disabled=$('templateDelete').disabled=!name};
-$('templateSave').onclick=()=>{const name=$('templateName').value.trim();if(!name){$('templateName').focus();setStatus('Enter a template name first.',true);return}if(!source.value.trim()){setStatus('Draw or enter text before saving a template.',true);return}const t={name,text:source.value,matrix:cloneMatrix(canvasMatrix),mode:$('fontMode').value};let next=templates.slice(),i=next.findIndex(v=>v.name===name);if(i>=0){if(!confirm('Replace template "'+name+'"?'))return;next[i]=t}else next.push(t);if(writeTemplates(next)){refreshTemplates(name);setStatus('Template saved: '+name)}};
+$('templateSave').onclick=()=>{const name=$('templateName').value.trim();if(!name){$('templateName').focus();setStatus('Enter a template name first.',true);return}if(!trimSign(source.value)){setStatus('Draw or enter text before saving a template.',true);return}const t={name,text:source.value,matrix:cloneMatrix(canvasMatrix),mode:$('fontMode').value};let next=templates.slice(),i=next.findIndex(v=>v.name===name);if(i>=0){if(!confirm('Replace template "'+name+'"?'))return;next[i]=t}else next.push(t);if(writeTemplates(next)){refreshTemplates(name);setStatus('Template saved: '+name)}};
 $('templateLoad').onclick=()=>{const t=templates.find(v=>v.name===$('templateSelect').value);if(!t)return;$('templateName').value=t.name;if(t.mode==='dst'||t.mode==='mono')$('fontMode').value=t.mode;setText(t.text,true,t.matrix);setStatus('Loaded template: '+t.name)};
 $('templateDelete').onclick=()=>{const name=$('templateSelect').value;if(!name||!confirm('Delete template "'+name+'"?'))return;if(writeTemplates(templates.filter(t=>t.name!==name))){refreshTemplates();$('templateName').value='';setStatus('Template deleted.')}};
-$('copy').onclick=$('copyTop').onclick=copy;$('save').onclick=()=>{const a=document.createElement('a');let url=URL.createObjectURL(new Blob([source.value.trim()],{type:'text/plain;charset=utf-8'}));a.href=url;a.download='dst-sign.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);setStatus('Text file saved.')};
+$('copy').onclick=$('copyTop').onclick=copy;$('save').onclick=()=>{const a=document.createElement('a');let url=URL.createObjectURL(new Blob([trimSign(source.value)],{type:'text/plain;charset=utf-8'}));a.href=url;a.download='dst-sign.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);setStatus('Text file saved.')};
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&document.activeElement!==source){e.preventDefault();(e.shiftKey?$('redo'):$('undo')).click()}});
 choose(brush);readTemplates();refreshTemplates();render();
 </script>
