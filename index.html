@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DST Text Signs Editor</title>
+<style>
+:root{color-scheme:dark;--bg:#181a17;--panel:#242720;--line:#3d4236;--ink:#eeeadb;--muted:#a9ae9d;--accent:#d9bd7a;--cell:27px}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;max-width:1280px;margin:auto;padding:21px 24px 16px;gap:12px}
+h1{font-size:23px;margin:0;font-weight:650;letter-spacing:-.03em}h2{font-size:15px;margin:0 0 12px;font-weight:650}button,input,textarea,select{font:inherit}
+button,select,input{background:#30352b;color:var(--ink);border:1px solid #495041;border-radius:6px;padding:8px 11px}button{cursor:pointer}button:hover{border-color:var(--accent);background:#3a4032}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}button:disabled{opacity:.42;cursor:default}
+.primary{background:var(--accent);border-color:var(--accent);color:#242218;font-weight:700}.primary:hover{background:#e8ce8e}
+main{max-width:1280px;margin:auto;padding:0 24px 25px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}.tools{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin-bottom:12px}.tools button.active,.palette button.active{border-color:var(--accent);color:var(--accent);background:#383424}.spacer{flex:1}
+.palette{display:flex;flex-wrap:wrap;gap:5px;margin:9px 0 12px}.palette button{font-family:monospace;font-size:19px;width:36px;height:36px;padding:0}
+#custom{width:63px;text-align:center}.hint{color:var(--muted);font-size:12px;margin:8px 0}.gridwrap{overflow:auto;border:1px solid #474c40;border-radius:6px;background:#1a1d17;padding:5px}
+#grid{display:grid;grid-template-columns:repeat(24,var(--cell));width:max-content;touch-action:none;user-select:none;cursor:crosshair}
+.cell{width:var(--cell);height:var(--cell);display:grid;place-items:center;border:1px solid #2e3529;background:#20251d;font:19px/1 monospace;padding:0;border-radius:0;color:#e5e2d6}.cell:nth-child(24n+1){border-left-color:#474d40}.cell:hover{background:#494632;border-color:var(--accent)}
+#grid[aria-disabled=true]{opacity:.35;pointer-events:none}
+.right{display:flex;flex-direction:column;gap:16px}.preview{min-height:290px;max-height:680px;overflow:auto;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:30px 12px;background:radial-gradient(ellipse at 50% 70%,#414036,#272e26 72%);border:1px solid #4b5143;border-radius:8px}
+#previewText{width:100%;margin:0;text-align:center;white-space:pre;line-height:1.04;font-family:Georgia,"Times New Roman",serif;font-size:32px;font-weight:700;color:#fff9e6;text-shadow:1px 2px 0 #111,-1px -1px 0 #111,2px -1px 0 #111;transform:scaleX(.78);transform-origin:center}
+#previewText.mono{font:24px/1.2 monospace;transform:none;text-shadow:none}.preview.empty #previewText{font:14px system-ui;color:var(--muted);transform:none;text-shadow:none}
+textarea{display:block;width:100%;min-height:148px;resize:vertical;padding:12px;border:1px solid #4c5143;border-radius:7px;background:#1a1d17;color:var(--ink);font:17px/1.35 monospace;white-space:pre;overflow:auto}
+.stats{display:flex;justify-content:space-between;gap:12px;font-size:13px;margin:10px 0;color:var(--muted)}.danger{color:#ff9790!important}.meter{height:5px;border-radius:4px;background:#3c4336;overflow:hidden}.meter span{height:100%;display:block;background:var(--accent);transition:width .1s}
+.footer{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}.status{font-size:12px;color:var(--muted)}
+@media(max-width:900px){main{grid-template-columns:1fr;padding:0 12px 20px}header{padding:16px 12px}h1{font-size:20px}:root{--cell:25px}}
+</style>
+</head>
+<body>
+<header><h1>DST Text Signs Editor</h1><button id="copyTop" class="primary">Copy for DST</button></header>
+<main>
+<section class="panel">
+<h2>Draw with symbols</h2>
+<div class="tools"><button id="pen" class="active">Pencil</button><button id="eraser">Eraser</button><button id="mirror" aria-pressed="false">Mirror</button><span class="spacer"></span><button id="undo" aria-label="Undo">↶ Undo</button><button id="redo" aria-label="Redo">↷</button><button id="clear">Clear</button></div>
+<div class="tools"><label for="custom">Brush</label><input id="custom" value="▲" aria-label="Custom brush" spellcheck="false"><span class="hint">Click a symbol or enter your own.</span></div>
+<div id="palette" class="palette" aria-label="Symbol palette"></div>
+<div class="gridwrap"><div id="grid" role="group" aria-label="24 by 12 character drawing canvas"></div></div>
+<p class="hint" id="gridHint">Draw by clicking or dragging. Right-click erases. Mirror uses a fixed vertical axis.</p>
+<div class="tools"><label for="preset">Examples</label><select id="preset"><option value="">Choose…</option><option value="chest">Hungry chest</option><option value="monster">One-eyed monster</option><option value="face">Smiling face</option><option value="test">Unicode test</option></select><button id="load">Load example</button></div>
+<p class="hint">The grid keeps internal blank space. Empty outer rows and columns are removed from drawings.</p>
+</section>
+<div class="right">
+<section class="panel">
+<div class="tools"><h2 style="margin:0">In-game preview</h2><span class="spacer"></span><select id="fontMode" aria-label="Preview font"><option value="dst">DST approximation</option><option value="mono">Monospace</option></select></div>
+<div class="preview empty" id="preview"><pre id="previewText">Your sign appears here</pre></div>
+<p class="hint">Centered lines and an approximate proportional font; actual DST glyphs may look different.</p>
+</section>
+<section class="panel">
+<h2>Sign text</h2>
+<textarea id="source" placeholder="Type or paste text here…" spellcheck="false" aria-label="Sign text"></textarea>
+<div class="stats"><span id="counts">0 / 200 characters</span><span id="lines">0 lines</span></div><div class="meter"><span id="meter" style="width:0%"></span></div>
+<div class="footer"><button id="copy" class="primary">Copy for DST</button><button id="save">Save .txt</button><span class="status" id="status" aria-live="polite"></span></div>
+</section>
+</div>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), W=24,H=12, LIMIT=200;
+const source=$('source'),grid=$('grid'),cells=[];
+let brush='▲',erase=false,mirror=false,drawing=false,strokeBefore='',undo=[],redo=[],last='',paintMatrix=null,canvasMatrix=null;
+const palette=['▲','▼','◀','▶','◥','◤','◣','◢','●','◉','○','◆','◇','■','□','█','▓','░','/','\\','|','_','-','=', '^','~','(',')','[',']','<','>','@','*','+','.',':','V','U','O'];
+const presets={
+ chest:'/\\_______/\\\n/ O     O \\\n|_________|\n| V V V V |\n\\_________/\nU       U\n\nI ATE YOUR STUFF!',
+ monster:'▲           ▲\n▲▲_______▲▲\n/         \\\n|   ◉   |\n◀       ▶\n\\ ▼▼▼ /\n▼▼▼▼▼\n▼▼▼',
+ face:'  /-------\\\n|  O   O  |\n|    ^    |\n\\  \\___/  /\n  \\_______/',
+ test:'▲▼◀▶◥◤◣◢\n●◉○◆◇■□\n█▓░ /\\|_-\n★☆♥ ☼ ☾'
+};
+function codepoints(s){return Array.from(s)}
+function getMatrix(t){const rows=t.split('\n').map(codepoints);return Array.from({length:H},(_,y)=>Array.from({length:W},(_,x)=>rows[y]?.[x]??' '))}
+function fits(t){const rows=t.split('\n');return rows.length<=H&&rows.every(r=>codepoints(r).length<=W)}
+function crop(m){let left=W,right=-1,top=H,bottom=-1;for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(m[y][x]!==' '){left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y)}if(right<0)return '';return m.slice(top,bottom+1).map(r=>r.slice(left,right+1).join('')).join('\n').trim()}
+function setStatus(s){$('status').textContent=s}
+function updateButtons(){$('undo').disabled=!undo.length;$('redo').disabled=!redo.length}
+function remember(prev){undo.push(prev);if(undo.length>100)undo.shift();redo=[];updateButtons()}
+function setText(t,record=true){if(record&&t!==last)remember(last);source.value=t;last=t;canvasMatrix=getMatrix(t);render();}
+function render(){const t=source.value, n=codepoints(t.trim()).length, ok=n>0&&n<=LIMIT;let display=t.trim();$('counts').textContent=n+' / '+LIMIT+' characters';$('counts').classList.toggle('danger',n>LIMIT);$('lines').textContent=(display?display.split('\n').length:0)+' lines';$('meter').style.width=Math.min(n/LIMIT*100,100)+'%';$('meter').style.background=n>LIMIT?'#f17b73':'';$('copy').disabled=$('copyTop').disabled=!ok;$('save').disabled=!display;$('preview').classList.toggle('empty',!display);$('previewText').classList.toggle('mono',$('fontMode').value==='mono');$('previewText').textContent=display?($('fontMode').value==='dst'?display.toUpperCase():display):'Your sign appears here';
+ const valid=fits(t);grid.setAttribute('aria-disabled',String(!valid));$('gridHint').textContent=valid?'Draw by clicking or dragging. Right-click erases. Mirror uses a fixed vertical axis.':'Text exceeds the drawing grid. Edit it in the text field; no characters have been removed.';
+ const m=paintMatrix||canvasMatrix||getMatrix(t);cells.forEach((c,i)=>c.textContent=m[Math.floor(i/W)][i%W]);updateButtons();}
+for(let i=0;i<W*H;i++){let c=document.createElement('button');c.type='button';c.className='cell';c.dataset.index=i;c.setAttribute('aria-label','Row '+(Math.floor(i/W)+1)+', column '+(i%W+1));c.tabIndex=-1;grid.append(c);cells.push(c)}
+function choose(s){brush=s;erase=false;$('custom').value=s;$('pen').classList.add('active');$('eraser').classList.remove('active');document.querySelectorAll('.palette button').forEach(b=>b.classList.toggle('active',b.textContent===s))}
+for(const s of palette){let b=document.createElement('button');b.textContent=s;b.title='Draw '+s;b.addEventListener('click',()=>choose(s));$('palette').append(b)}
+$('custom').addEventListener('input',()=>{let p=codepoints($('custom').value);if(p.length)choose(p[0]);});
+$('pen').onclick=()=>choose(brush);$('eraser').onclick=()=>{erase=true;$('eraser').classList.add('active');$('pen').classList.remove('active')};$('mirror').onclick=()=>{mirror=!mirror;$('mirror').classList.toggle('active',mirror);$('mirror').setAttribute('aria-pressed',String(mirror))};
+function paint(i,right){if(!paintMatrix)return;const y=Math.floor(i/W),x=i%W,s=erase||right?' ':brush;paintMatrix[y][x]=s;if(mirror)paintMatrix[y][W-1-x]=s;const result=crop(paintMatrix);source.value=result;last=result;render()}
+let right=false;
+grid.addEventListener('contextmenu',e=>e.preventDefault());
+grid.addEventListener('pointerdown',e=>{let c=e.target.closest('.cell');if(!c||!fits(source.value)||![0,2].includes(e.button))return;e.preventDefault();right=e.button===2;strokeBefore=last;paintMatrix=(canvasMatrix||getMatrix(source.value)).map(row=>row.slice());drawing=true;grid.setPointerCapture(e.pointerId);paint(+c.dataset.index,right)});
+grid.addEventListener('pointermove',e=>{if(!drawing)return;let c=document.elementFromPoint(e.clientX,e.clientY)?.closest('.cell');if(c&&grid.contains(c))paint(+c.dataset.index,right)});
+function finish(){if(!drawing)return;drawing=false;canvasMatrix=paintMatrix;paintMatrix=null;if(last!==strokeBefore)remember(strokeBefore);render()}
+grid.addEventListener('pointerup',finish);grid.addEventListener('pointercancel',finish);grid.addEventListener('lostpointercapture',finish);
+source.addEventListener('input',()=>{if(source.value!==last)remember(last);last=source.value;canvasMatrix=getMatrix(last);render()});
+$('undo').onclick=()=>{if(!undo.length)return;redo.push(last);setText(undo.pop(),false);};$('redo').onclick=()=>{if(!redo.length)return;undo.push(last);setText(redo.pop(),false)};
+$('clear').onclick=()=>setText('');$('load').onclick=()=>{const p=presets[$('preset').value];if(p)setText(p)};
+$('fontMode').onchange=render;
+async function copy(){const t=source.value.trim();if(!t||codepoints(t).length>LIMIT)return;try{await navigator.clipboard.writeText(t)}catch(e){let start=source.selectionStart,end=source.selectionEnd,old=source.value;source.value=t;source.select();let ok=document.execCommand('copy');source.value=old;source.setSelectionRange(start,end);if(!ok){setStatus('Select text and press Ctrl+C.');return}}setStatus('Copied. Paste into your DST sign.')}
+$('copy').onclick=$('copyTop').onclick=copy;$('save').onclick=()=>{const a=document.createElement('a');let url=URL.createObjectURL(new Blob([source.value.trim()],{type:'text/plain;charset=utf-8'}));a.href=url;a.download='dst-sign.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);setStatus('Text file saved.')};
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&document.activeElement!==source){e.preventDefault();(e.shiftKey?$('redo'):$('undo')).click()}});
+choose(brush);render();
+</script>
+</body>
+</html>
